@@ -90,7 +90,7 @@ export class FileRevisionAsCommitNode extends ViewRefFileNode<
 		}
 
 		const item = new TreeItem(
-			CommitFormatter.fromTemplate(this.view.config.formats.commits.label, this.commit, {
+			CommitFormatter.fromTemplate(`\${agoOrDate}`, this.commit, {
 				dateFormat: configuration.get('defaultDateFormat'),
 				getBranchAndTagTips: (sha: string) => this._options.getBranchAndTagTips?.(sha, { compact: true }),
 				messageTruncateAtNewLine: true,
@@ -100,11 +100,15 @@ export class FileRevisionAsCommitNode extends ViewRefFileNode<
 
 		item.contextValue = this.contextValue;
 
-		item.description = CommitFormatter.fromTemplate(this.view.config.formats.commits.description, this.commit, {
-			dateFormat: configuration.get('defaultDateFormat'),
-			getBranchAndTagTips: (sha: string) => this._options.getBranchAndTagTips?.(sha, { compact: true }),
-			messageTruncateAtNewLine: true,
-		});
+		item.description = CommitFormatter.fromTemplate(
+			`[\${author}] ${this.view.config.formats.commits.label}`,
+			this.commit,
+			{
+				dateFormat: configuration.get('defaultDateFormat'),
+				getBranchAndTagTips: (sha: string) => this._options.getBranchAndTagTips?.(sha, { compact: true }),
+				messageTruncateAtNewLine: true,
+			},
+		);
 
 		item.resourceUri = createViewDecorationUri('commit-file', { status: this.file.status });
 
