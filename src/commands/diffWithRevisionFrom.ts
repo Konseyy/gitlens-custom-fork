@@ -17,6 +17,8 @@ import { getCommandUri } from './commandBase.utils';
 import type { DiffWithCommandArgs } from './diffWith';
 
 export interface DiffWithRevisionFromCommandArgs {
+	/** A specific ref (branch, tag, SHA) to compare with. If provided, skips the picker. */
+	ref?: string;
 	stash?: boolean;
 
 	range?: DiffRange;
@@ -48,7 +50,11 @@ export class DiffWithRevisionFromCommand extends ActiveEditorCommand {
 
 		let ref;
 		let sha;
-		if (args?.stash) {
+		if (args?.ref) {
+			// Use the provided ref directly, skipping the picker
+			ref = args.ref;
+			sha = ref;
+		} else if (args?.stash) {
 			const title = `Open Changes with Stash${pad(GlyphChars.Dot, 2, 2)}`;
 			const pick = await showStashPicker(
 				svc.stash?.getStash(),
